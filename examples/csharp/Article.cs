@@ -10,7 +10,7 @@ using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(120) };
 http.DefaultRequestHeaders.Add("x-api-key", apiKey);
 
 var query =
-    "query=" + Uri.EscapeDataString("https://www.nouvelobs.com/societe/20261206.OBS158297/telethon-crash-d-un-f-16-en-iran-bras-de-fer-entre-melenchon-et-bfmtv-les-cinq-infos-a-retenir-du-week-end.html");
+    "query=" + Uri.EscapeDataString("https://www.nouvelobs.com/medias/20261228.OBS323397/qui-est-rossel-ce-groupe-belge-meconnu-qui-achete-les-quotidiens-regionaux-en-france.html");
 
 var response = await http.GetAsync("https://api.piloterr.com/v2/lobs/article?" + query);
 var body = await response.Content.ReadAsStringAsync();

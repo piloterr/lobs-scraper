@@ -1,22 +1,22 @@
 <p align="center">
-  <a href="https://www.piloterr.com"><img src="images/banner.png" alt="L'Obs Scraper API by Piloterr – scrape L'Obs data as JSON" width="100%"></a>
+  <a href="https://www.piloterr.com?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=lobs-scraper"><img src="images/banner.png" alt="L'Obs Scraper API by Piloterr – scrape L'Obs data as JSON" width="100%"></a>
 </p>
 
 # L'Obs Scraper API
 
-[![Discord](https://img.shields.io/badge/Discord-Join%20the%20community-5865F2?logo=discord&logoColor=white)](https://discord.gg/CFj3ph8aHU) [![Get API key](https://img.shields.io/badge/Piloterr-Get%20a%20free%20API%20key-111827)](https://app.piloterr.com) [![API docs](https://img.shields.io/badge/Docs-OpenAPI-0EA5E9)](https://app.piloterr.com/openapi) [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![Discord](https://img.shields.io/badge/Discord-Join%20the%20community-5865F2?logo=discord&logoColor=white)](https://discord.gg/CFj3ph8aHU) [![Get API key](https://img.shields.io/badge/Piloterr-Get%20a%20free%20API%20key-111827)](https://app.piloterr.com/register?utm_source=github&utm_medium=referral&utm_campaign=lobs-scraper) [![API docs](https://img.shields.io/badge/Docs-OpenAPI-0EA5E9)](https://app.piloterr.com/openapi) [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
 The **Piloterr L'Obs Scraper API** lets you extract public data from L'Obs as **clean, structured JSON** — no proxies, headless browsers or HTML parsing to maintain. Endpoints available in production:
 
-- **L'Obs Article API** — Read one L'Obs story: headline, byline, timestamps, and paragraphs.
-- **L'Obs Search API** — List L'Obs stories from the front page or a keyword.
+- **L'Obs Article API** — Get the headline, summary, authors, dates, section, image and paragraphs of a L'Obs article from its URL, for French news monitoring.
+- **L'Obs Search API** — List L'Obs stories from the front page or a section URL, optionally filtered by keyword, with titles and links, for news monitoring.
 
 Use it for media monitoring, news aggregation, sentiment analysis, market intelligence or grounding LLM answers with fresh articles.
 
 | Endpoint | Path | Credits | What you get |
 |---|---|---|---|
-| [L'Obs Article API](#lobs-article-api) | `/v2/lobs/article` | 100 | Read one L'Obs story |
-| [L'Obs Search API](#lobs-search-api) | `/v2/lobs/search` | 100 | List L'Obs stories from the front page or a keyword. |
+| [L'Obs Article API](#lobs-article-api) | `/v2/lobs/article` | 100 | Get the headline, summary, authors, dates, section, image and paragraphs of a L'Obs article from its URL, for French news monitoring. |
+| [L'Obs Search API](#lobs-search-api) | `/v2/lobs/search` | 100 | List L'Obs stories from the front page or a section URL, optionally filtered by keyword, with titles and links, for news monitoring. |
 
 ## Table of contents
 
@@ -33,7 +33,7 @@ Use it for media monitoring, news aggregation, sentiment analysis, market intell
 
 ## How it works
 
-1. **Create a free Piloterr account** and copy your API key from the [dashboard](https://app.piloterr.com).
+1. **Create a free Piloterr account** and copy your API key from the [dashboard](https://app.piloterr.com/register?utm_source=github&utm_medium=referral&utm_campaign=lobs-scraper).
 2. **Send a `GET` (or `POST`) request** to `https://api.piloterr.com/v2/...` with the header `x-api-key: YOUR_API_KEY`.
 3. **Receive structured JSON** — Piloterr handles rendering, proxies, retries and parsing.
 
@@ -47,7 +47,7 @@ pip install requests        # Python
 
 ## L'Obs Article API
 
-Read one L'Obs story: headline, byline, timestamps, and paragraphs.
+Get the headline, summary, authors, dates, section, image and paragraphs of a L'Obs article from its URL, for French news monitoring.
 
 `GET | POST https://api.piloterr.com/v2/lobs/article` · **100 credits per request** · [Full reference](https://app.piloterr.com/openapi)
 
@@ -55,7 +55,7 @@ Read one L'Obs story: headline, byline, timestamps, and paragraphs.
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
-| `query` | string | ✅ | L'Obs article URL. |
+| `query` | string | ✅ | URL of an article on nouvelobs.com, or its path starting with a slash. |
 
 ### Python example
 
@@ -68,7 +68,7 @@ response = requests.get(
     "https://api.piloterr.com/v2/lobs/article",
     headers={"x-api-key": os.environ["PILOTERR_API_KEY"]},
     params={
-        "query": "https://www.nouvelobs.com/societe/20261206.OBS158297/telethon-crash-d-un-f-16-en-iran-bras-de-fer-entre-melenchon-et-bfmtv-les-cinq-infos-a-retenir-du-week-end.html",
+        "query": "https://www.nouvelobs.com/medias/20261228.OBS323397/qui-est-rossel-ce-groupe-belge-meconnu-qui-achete-les-quotidiens-regionaux-en-france.html",
     },
     timeout=120,
 )
@@ -88,12 +88,13 @@ type LObsArticle = {
   section?: string;
   image_url?: string;
   paragraphs?: string[];
+  updated_at?: string;
   description?: string;
   published_at?: string;
 };
 
 const params = new URLSearchParams({
-  "query": "https://www.nouvelobs.com/societe/20261206.OBS158297/telethon-crash-d-un-f-16-en-iran-bras-de-fer-entre-melenchon-et-bfmtv-les-cinq-infos-a-retenir-du-week-end.html",
+  "query": "https://www.nouvelobs.com/medias/20261228.OBS323397/qui-est-rossel-ce-groupe-belge-meconnu-qui-achete-les-quotidiens-regionaux-en-france.html",
 });
 
 const response = await fetch(`https://api.piloterr.com/v2/lobs/article?${params}`, {
@@ -114,7 +115,7 @@ POST https://api.piloterr.com/v2/lobs/article
 x-api-key: YOUR_API_KEY
 Content-Type: application/json
 
-{"query": "https://www.nouvelobs.com/societe/20261206.OBS158297/telethon-crash-d-un-f-16-en-iran-bras-de-fer-entre-melenchon-et-bfmtv-les-cinq-infos-a-retenir-du-week-end.html"}
+{"query": "https://www.nouvelobs.com/medias/20261228.OBS323397/qui-est-rossel-ce-groupe-belge-meconnu-qui-achete-les-quotidiens-regionaux-en-france.html"}
 ```
 </details>
 
@@ -124,19 +125,21 @@ Example response from the API reference, abridged — real values depend on the 
 
 ```json
 {
-  "url": "https://www.nouvelobs.com/societe/20261206.OBS158297/telethon-crash-d-un-f-16-en-iran-bras-de-fer-entre-melenchon-et-bfmtv-les-cinq-infos…",
-  "title": "Téléthon, crash d’un F-16 en Iran, bras de fer entre Mélenchon et BFMTV… Les cinq infos à retenir du week-end",
+  "url": "https://www.nouvelobs.com/histoire/20261228.OBS324233/pourquoi-cuba-est-l-ennemi-historique-des-etats-unis.html",
+  "title": "Pourquoi Cuba est l’ennemi historique des Etats-Unis",
   "authors": [
+    "example",
     "example"
   ],
-  "section": "Société",
-  "image_url": "https://focus.nouvelobs.com/2026/12/05/0/0/1023/682/1200/800/0/0/3f1114e_ftp-1-z14tmqh9tcwc-afp-d9l93nq-1024.jpg",
+  "section": "Monde",
+  "image_url": "https://focus.nouvelobs.com/2026/02/10/42/308/1383/922/1200/800/0/0/1d1d3e6_upload-1-r6ckidblbjnv-oo-cuba-photo.jpg",
   "paragraphs": [
-    "Récap Vous n’avez pas suivi l’actualité de ce week-end des 5 et 6 décembre ? « Le Nouvel Obs » vous a préparé une séance de rattrapage.",
-    "Publié le 6 décembre 2026 à 18h30"
+    "Par Mahaut Landaz, François Reynaert et Louis Morice",
+    "Publié le 28 décembre 2026 à 14h35 , mis à jour le 28 décembre 2026 à 14h46"
   ],
-  "description": "Vous n’avez pas suivi l’actualité de ce week-end des 5 et 6 décembre ? “Le Nouvel Obs” vous a préparé une séance de rattrapage.",
-  "published_at": "2026-12-06T18:30:10+01:00"
+  "updated_at": "2026-12-28T14:46:22+01:00",
+  "description": "Après les frappes américaines sur La Havane ce lundi, notre journaliste François Reynaert retrace l’histoire mouvementée des relations en…",
+  "published_at": "2026-12-28T14:35:57+01:00"
 }
 ```
 
@@ -144,18 +147,19 @@ Example response from the API reference, abridged — real values depend on the 
 
 | Field | Type | Description |
 |---|---|---|
-| `url` | string |  |
-| `title` | string |  |
-| `authors` | string[] |  |
-| `section` | string |  |
-| `image_url` | string |  |
-| `paragraphs` | string[] |  |
-| `description` | string |  |
-| `published_at` | string |  |
+| `url` | string | URL of the article that was read. |
+| `title` | string | Headline of the article. |
+| `authors` | string[] | Author names. |
+| `section` | string | Section of the article. |
+| `image_url` | string | URL of the main image. |
+| `paragraphs` | string[] | Text in reading order, one string per paragraph, including page labels such as the byline. |
+| `updated_at` | string | Last update date and time, ISO 8601, when published. |
+| `description` | string | Short summary published with the article. |
+| `published_at` | string | Publication date and time, ISO 8601. |
 
 ## L'Obs Search API
 
-List L'Obs stories from the front page or a keyword.
+List L'Obs stories from the front page or a section URL, optionally filtered by keyword, with titles and links, for news monitoring.
 
 `GET | POST https://api.piloterr.com/v2/lobs/search` · **100 credits per request** · [Full reference](https://app.piloterr.com/openapi)
 
@@ -163,8 +167,8 @@ List L'Obs stories from the front page or a keyword.
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
-| `query` | string | — | Keyword, a L'Obs URL, or empty for the front page. |
-| `page` | number | — | Page number. Starts at 1. |
+| `query` | string | — | Empty for the front page, a URL on nouvelobs.com, or keywords that filter the front page titles. |
+| `page` | number | — | Page of the list, 20 stories per page, starting at 1. |
 
 ### Python example
 
@@ -177,7 +181,7 @@ response = requests.get(
     "https://api.piloterr.com/v2/lobs/search",
     headers={"x-api-key": os.environ["PILOTERR_API_KEY"]},
     params={
-        "query": "https://www.nouvelobs.com",
+        "query": "https://www.nouvelobs.com/politique/",
     },
     timeout=120,
 )
@@ -194,7 +198,6 @@ type LObsSearch = {
   results?: {
     url?: string;
     title?: string;
-    image_url?: string;
   }[];
   pagination?: {
     next?: unknown;
@@ -206,7 +209,7 @@ type LObsSearch = {
 };
 
 const params = new URLSearchParams({
-  "query": "https://www.nouvelobs.com",
+  "query": "https://www.nouvelobs.com/politique/",
 });
 
 const response = await fetch(`https://api.piloterr.com/v2/lobs/search?${params}`, {
@@ -227,7 +230,7 @@ POST https://api.piloterr.com/v2/lobs/search
 x-api-key: YOUR_API_KEY
 Content-Type: application/json
 
-{"query": "https://www.nouvelobs.com"}
+{"query": "https://www.nouvelobs.com/politique/"}
 ```
 </details>
 
@@ -239,17 +242,20 @@ Example response from the API reference, abridged — real values depend on the 
 {
   "results": [
     {
-      "url": "https://www.nouvelobs.com/societe/20261206.OBS158297/telethon-crash-d-un-f-16-en-iran-bras-de-fer-entre-melenchon-et-bfmtv-les-cinq-infos…",
-      "title": "Téléthon, crash d’un F-16 en Iran, bras de fer entre Mélenchon et BFMTV… Les cinq infos à retenir du week-end",
-      "image_url": "https://focus.nouvelobs.com/2026/12/05/0/0/1023/682/1200/800/0/0/3f1114e_ftp-1-z14tmqh9tcwc-afp-d9l93nq-1024.jpg"
+      "url": "https://www.nouvelobs.com/faits-divers/20261228.OBS324373/joy-valentin-un-corps-retrouve-apres-d-impressionnants-moyens-deployes.html",
+      "title": "Joy Valentin : un corps retrouvé après d’impressionnants moyens déployés"
+    },
+    {
+      "url": "https://www.nouvelobs.com/histoire/20261228.OBS324233/pourquoi-cuba-est-l-ennemi-historique-des-etats-unis.html",
+      "title": "Pourquoi Cuba est l’ennemi historique des Etats-Unis"
     }
   ],
   "pagination": {
     "next": null,
     "page": 1,
-    "per_page": 19,
+    "per_page": 16,
     "total_pages": 1,
-    "total_results": 19
+    "total_results": 16
   }
 }
 ```
@@ -258,11 +264,10 @@ Example response from the API reference, abridged — real values depend on the 
 
 | Field | Type | Description |
 |---|---|---|
-| `results[]` | object[] |  |
+| `results[]` | object[] | Stories of this page: title, url and, when the link has a picture, image_url. |
 | `results[].url` | string |  |
 | `results[].title` | string |  |
-| `results[].image_url` | string |  |
-| `pagination` | object |  |
+| `pagination` | object | page, per_page (stories returned), total_results, total_pages and next (null on L'Obs). |
 | `pagination.next` | null |  |
 | `pagination.page` | integer |  |
 | `pagination.per_page` | integer |  |
@@ -296,7 +301,7 @@ Ready-to-run examples live in the [`examples/`](examples) folder. Each one reads
 - **No infrastructure** — no proxies, headless browsers or CAPTCHA solving to run yourself.
 - **Structured JSON** — stable, documented fields instead of brittle HTML selectors.
 - **Pay per request** — transparent credit cost per endpoint, failed requests are retried for you.
-- **One API key, hundreds of sources** — L'Obs plus many other e-commerce, search and company data endpoints in the [Piloterr library](https://www.piloterr.com/library).
+- **One API key, hundreds of sources** — L'Obs plus many other e-commerce, search and company data endpoints in the [Piloterr library](https://www.piloterr.com/library?utm_source=github&utm_medium=referral&utm_campaign=lobs-scraper).
 - **Any language** — plain HTTPS + JSON, with examples for Python, TypeScript, cURL, PHP, C#, Go, Java, Ruby and Node.js.
 - **Run it over a list** — [Piloterr Dataflow](https://github.com/piloterr/dataflow) calls this API for every row of a CSV or a list, once or on a schedule, and returns the results as a file, an alert or a webhook.
 
@@ -312,11 +317,11 @@ No. Piloterr handles rendering, proxy rotation and retries on its side. You only
 
 ### How much does a request cost?
 
-Credits per call: `/v2/lobs/article` **100**, `/v2/lobs/search` **100**. See the [Piloterr website](https://www.piloterr.com) for plans.
+Credits per call: `/v2/lobs/article` **100**, `/v2/lobs/search` **100**. See the [Piloterr website](https://www.piloterr.com?utm_source=github&utm_medium=referral&utm_campaign=lobs-scraper) for plans.
 
 ### What data does the L'Obs API return?
 
-Each endpoint returns structured JSON: **L'Obs Article** — `url`, `title`, `authors`, `section`, `image_url`, `paragraphs`; **L'Obs Search** — `results[]`, `results[].url`, `results[].title`, `results[].image_url`, `pagination`, `pagination.next`.
+Each endpoint returns structured JSON: **L'Obs Article** — `url`, `title`, `authors`, `section`, `image_url`, `paragraphs`; **L'Obs Search** — `results[]`, `results[].url`, `results[].title`, `pagination`, `pagination.next`, `pagination.page`.
 
 ### How do I paginate L'Obs results?
 
@@ -355,20 +360,20 @@ Use Piloterr from your own language with a typed client:
 ## Support
 
 - 💬 Join the [Piloterr Discord](https://discord.gg/CFj3ph8aHU) to ask questions and share what you build.
-- 📚 Browse the [API reference (OpenAPI)](https://app.piloterr.com/openapi) and the [Piloterr library](https://www.piloterr.com/library).
-- 🔑 [Get your API key](https://app.piloterr.com).
+- 📚 Browse the [API reference (OpenAPI)](https://app.piloterr.com/openapi) and the [Piloterr library](https://www.piloterr.com/library?utm_source=github&utm_medium=referral&utm_campaign=lobs-scraper).
+- 🔑 [Get your API key](https://app.piloterr.com/register?utm_source=github&utm_medium=referral&utm_campaign=lobs-scraper).
 
 ---
 
 <p align="center">
-  <a href="https://www.piloterr.com">
+  <a href="https://www.piloterr.com?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=lobs-scraper">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="images/logo-dark.svg">
       <img src="images/logo.svg" alt="Piloterr" height="32">
     </picture>
   </a>
   <br>
-  <sub>Built by <a href="https://www.piloterr.com">Piloterr</a> — web scraping APIs for e-commerce, search, real estate and more, one API key.</sub>
+  <sub>Built by <a href="https://www.piloterr.com?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=lobs-scraper">Piloterr</a> — web scraping APIs for e-commerce, search, real estate and more, one API key.</sub>
 </p>
 
 <sub>L'Obs is a trademark of its respective owner. This repository is not affiliated with or endorsed by L'Obs. Examples are released under the MIT license.</sub>
